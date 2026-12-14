@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente de WhatsApp · demo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+@font-face { font-family: Archivo; src: url(fonts/archivo-latin.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: Archivo; src: url(fonts/archivo-latin-ext.woff2) format('woff2'); font-weight: 100 900; unicode-range: U+0100-024F, U+1E00-1EFF; }
+:root {
+  --ink: #17191c; --ink-2: #4b5058; --line: #dfe2e6; --page: #eef0f3;
+  --chat: #e6e9ed; --bubble-in: #ffffff; --brand: #1f5fbf;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: Archivo, system-ui, sans-serif; color: var(--ink); background: var(--page); line-height: 1.45; }
+
+/* --- Índice --- */
+.index { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+.index h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 6px; }
+.index > p { color: var(--ink-2); margin: 0 0 28px; max-width: 60ch; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.list a { display: flex; gap: 12px; align-items: center; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; }
+.list a:hover { border-color: var(--ink-2); }
+.list small { display: block; color: var(--ink-2); }
+
+/* --- Vista de un prospecto --- */
+.stage { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 420px) 380px; gap: 56px; align-items: center; justify-content: center; padding: 40px 24px; }
+.pitch .kicker { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brand); margin: 0 0 12px; }
+.pitch h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 14px; }
+.pitch p { color: var(--ink-2); font-size: 17px; margin: 0 0 18px; }
+.pitch ul { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 10px; }
+.pitch li { display: flex; gap: 10px; align-items: baseline; }
+.pitch li i { color: var(--brand); width: 18px; text-align: center; }
+.pitch .note { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 14px; }
+
+.phone { width: 380px; height: 780px; background: #111; border-radius: 46px; padding: 12px; box-shadow: 0 30px 60px -20px rgba(20, 20, 30, .35); }
+.screen { height: 100%; border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; background: var(--chat); }
+.status { display: flex; justify-content: space-between; padding: 12px 26px 6px; font-size: 13px; font-weight: 600; background: #fff; }
+.status span:last-child { display: flex; gap: 6px; font-size: 12px; }
+.head { display: flex; align-items: center; gap: 10px; padding: 8px 14px 10px; background: #fff; border-bottom: 1px solid var(--line); }
+.head .back { color: var(--ink-2); font-size: 16px; }
+.avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; background: var(--brand); }
+.head b { display: block; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+.head small { color: #1d8a4e; font-size: 12px; }
+.msgs { flex: 1; overflow-y: auto; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+.day { align-self: center; font-size: 11.5px; color: var(--ink-2); background: #fff; padding: 3px 10px; border-radius: 8px; margin-bottom: 4px; }
+.b { max-width: 82%; padding: 7px 10px 5px; border-radius: 12px; font-size: 14px; white-space: pre-line; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+.b.in { align-self: flex-start; background: var(--bubble-in); border-top-left-radius: 4px; }
+.b.out { align-self: flex-end; background: color-mix(in srgb, var(--brand) 16%, #fff); border-top-right-radius: 4px; }
+.b .who { display: block; font-size: 11.5px; font-weight: 600; color: var(--brand); margin-bottom: 2px; }
+.b .t { display: block; text-align: right; font-size: 10.5px; color: var(--ink-2); margin-top: 2px; }
+.b .t i { color: #2c7be5; margin-left: 3px; }
+.price { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 0 6px; border: 1px dashed currentColor; border-radius: 6px; color: var(--ink-2); }
+.typing { align-self: flex-start; background: #fff; border-radius: 12px; padding: 9px 12px; display: none; gap: 4px; }
+.typing span { width: 6px; height: 6px; border-radius: 50%; background: #9aa0a8; animation: dot 1s infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+.bar { display: flex; gap: 8px; align-items: center; padding: 8px 10px 16px; background: var(--chat); }
+.bar div { flex: 1; background: #fff; border-radius: 20px; padding: 9px 14px; font-size: 14px; color: #8a9099; }
+.bar span { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; }
+.replay { margin-top: 14px; font: inherit; font-size: 14px; background: none; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer; color: var(--ink); }
+.replay:hover { border-color: var(--ink-2); }
+
+/* Modo captura: solo el teléfono, para mandar como imagen por WhatsApp */
+.solo .stage { grid-template-columns: 380px; gap: 0; padding: 20px; }
+.solo .pitch { display: none; }
+.solo .phone { box-shadow: none; height: auto; }
+.solo .msgs { overflow: visible; flex: none; }
+.solo .stage { min-height: 0; justify-content: start; }
+
+@media (max-width: 880px) {
+  .stage { grid-template-columns: 1fr; justify-items: center; gap: 28px; }
+  .pitch { max-width: 420px; }
+}
+@media (max-width: 420px) {
+  .phone { width: 100%; height: 86vh; border-radius: 0; padding: 0; background: none; box-shadow: none; }
+  .screen { border-radius: 0; }
+  .stage { padding: 0; }
+  .pitch { padding: 24px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .typing span { animation: none; } }
+</style>
+</head>
+<body>
+<main id="root"></main>
+<script src="demos.js"></script>
+<script>
+const DEMOS = window.DEMOS;
+
+const qs = new URLSearchParams(location.search);
+const key = qs.get('p');
+const root = document.getElementById('root');
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (s) => esc(s)
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  .replace(/\{precio\}/g, '<span class="price">$ tu precio</span>');
+
+if ((!key || !DEMOS[key]) && !qs.has('lista')) {
+  document.title = 'Asistente de WhatsApp · demo';
+  root.className = 'index';
+  root.innerHTML = '<h1>Demo del asistente de WhatsApp</h1><p>Este link de demo no existe o venció. Pedile uno nuevo a quien te lo mandó.</p>';
+} else if (!key || !DEMOS[key]) {
+  document.title = 'Demos del asistente de WhatsApp';
+  root.className = 'index';
+  root.innerHTML = `<h1>Demos del asistente de WhatsApp</h1>
+    <p>Una conversación de ejemplo por comercio. Abrí la que corresponda y mandá el link o una captura.</p>
+    <div class="list">${Object.entries(DEMOS).map(([k, d]) => `
+      <a href="?p=${k}"><span class="avatar" style="background:${d.color}">${d.inicial}</span>
+      <span><b>${esc(d.negocio)}</b><small>${esc(d.rubro)} · ${esc(d.ciudad)}</small></span></a>`).join('')}
+    </div>`;
+} else {
+  const d = DEMOS[key];
+  const solo = qs.has('solo');
+  const instant = solo || qs.has('estatico') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (solo) document.body.classList.add('solo');
+  document.documentElement.style.setProperty('--brand', d.color);
+  document.title = `${d.negocio} · asistente de WhatsApp`;
+  const firstHour = d.chat[0].hora;
+  root.innerHTML = `<section class="stage">
+    <div class="pitch">
+      <p class="kicker">Demo para ${esc(d.negocio)}</p>
+      <h1>Tu WhatsApp responde solo, también a las ${firstHour}.</h1>
+      <p>${esc(d.gancho)}</p>
+      <ul>
+        <li><i class="fa-solid fa-clock"></i><span>Contesta en segundos, a toda hora y todos los días.</span></li>
+        <li><i class="fa-solid fa-list-check"></i><span>Usa tus precios, horarios y reglas. Nada inventado.</span></li>
+        <li><i class="fa-solid fa-user"></i><span>Si la consulta es para una persona, te la pasa con el resumen.</span></li>
+      </ul>
+      <p class="note">Conversación de ejemplo con datos de muestra. Los precios, plazos y horarios se cargan con los de tu negocio.</p>
+      <button class="replay" id="replay"><i class="fa-solid fa-rotate-right"></i> Ver de nuevo</button>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>${firstHour}</span><span><i class="fa-solid fa-signal"></i><i class="fa-solid fa-wifi"></i><i class="fa-solid fa-battery-three-quarters"></i></span></div>
+      <div class="head"><i class="fa-solid fa-arrow-left back"></i><span class="avatar">${d.inicial}</span>
+        <span><b>${esc(d.negocio)}</b><small>en línea</small></span></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="bar"><div>Mensaje</div><span><i class="fa-solid fa-microphone"></i></span></div>
+    </div></div>
+  </section>`;
+
+  const box = document.getElementById('msgs');
+  const bubble = (m) => {
+    const out = !!m.c;
+    const el = document.createElement('div');
+    el.className = 'b ' + (out ? 'out' : 'in');
+    el.innerHTML = (out ? '' : '<span class="who">Asistente</span>') + fmt(m.c || m.a) +
+      `<span class="t">${m.hora}${out ? '<i class="fa-solid fa-check-double"></i>' : ''}</span>`;
+    return el;
+  };
+  let timer;
+  const play = () => {
+    clearTimeout(timer);
+    box.innerHTML = '<span class="day">Hoy</span>';
+    const typing = document.createElement('div');
+    typing.className = 'typing';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    if (instant) { d.chat.forEach((m) => box.append(bubble(m))); return; }
+    let i = 0;
+    const step = () => {
+      if (i >= d.chat.length) return;
+      const m = d.chat[i++];
+      if (m.a) {
+        box.append(typing); typing.style.display = 'flex'; box.scrollTop = box.scrollHeight;
+        timer = setTimeout(() => { typing.remove(); box.append(bubble(m)); box.scrollTop = box.scrollHeight; timer = setTimeout(step, 1100); }, 900);
+      } else {
+        box.append(bubble(m)); box.scrollTop = box.scrollHeight; timer = setTimeout(step, 800);
+      }
+    };
+    timer = setTimeout(step, 400);
+  };
+  document.getElementById('replay')?.addEventListener('click', play);
+  play();
+}
+</script>
+</body>
+</html>
