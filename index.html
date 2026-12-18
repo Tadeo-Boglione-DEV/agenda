@@ -5,24 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Agenda de ventas</title>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('agenda_tema'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <link rel="stylesheet" href="agenda.css">
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <div>
-      <p class="today" id="today"></p>
-      <h1>Agenda de ventas</h1>
-    </div>
-    <nav class="tabs" role="tablist">
-      <button role="tab" data-view="hoy" aria-selected="true"><i class="fa-solid fa-sun"></i><span>Hoy</span></button>
-      <button role="tab" data-view="calendario"><i class="fa-regular fa-calendar"></i><span>Calendario</span></button>
-      <button role="tab" data-view="comercios"><i class="fa-solid fa-store"></i><span>Comercios</span></button>
-      <button role="tab" data-view="ajustes" aria-label="Ajustes"><i class="fa-solid fa-gear"></i><span>Ajustes</span></button>
-    </nav>
-  </div>
-</header>
+<header class="top" id="top"></header>
 
 <main id="view"></main>
 
