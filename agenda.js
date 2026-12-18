@@ -228,8 +228,7 @@ function render() {
 function vistaInicio() {
   const h = new Date().getHours();
   const saludo = h < 6 ? 'Buenas noches' : h < 13 ? 'Buen día' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
-  const items = Object.keys(RUBROS).flatMap(deRubro);
-  const s = resumen(items);
+  const s = resumen(all());
   const paraHoy = isWeekday(today()) ? Math.min(s.porMandar, Math.max(0, ajustes().porDia - enviadosEl(today()).length)) : 0;
   const partes = [];
   if (s.respondieron) partes.push(`<b>${plural(s.respondieron, 'respuesta', 'respuestas')}</b> para contestar`);
@@ -238,7 +237,12 @@ function vistaInicio() {
   const lede = !db ? 'Todavía no hay comercios cargados en este navegador. Importá tu archivo para empezar.'
     : partes.length ? `Hoy tenés ${partes.length > 1 ? partes.slice(0, -1).join(', ') + ' y ' + partes.slice(-1) : partes[0]}.`
     : 'Hoy no tenés nada pendiente. Buen momento para cargar comercios nuevos.';
-  const otros = all().filter((p) => !Object.keys(RUBROS).some((k) => enRubro(p, k))).length;
+  // Los rubros sin tarjeta también avisan: si alguien respondió o toca seguirlo, se ve arriba.
+  const sinTarjeta = resumen(all().filter((p) => !Object.keys(RUBROS).some((k) => enRubro(p, k))));
+  const otros = sinTarjeta.total;
+  const avisos = [];
+  if (sinTarjeta.respondieron) avisos.push(plural(sinTarjeta.respondieron, 'respuesta', 'respuestas'));
+  if (sinTarjeta.seguimientos) avisos.push(plural(sinTarjeta.seguimientos, 'seguimiento', 'seguimientos'));
 
   const card = (k) => {
     const r = RUBROS[k];
@@ -261,6 +265,7 @@ function vistaInicio() {
   <section class="hero">
     <h1>${saludo}, Tadeo.<span>¿Qué rubro trabajamos hoy?</span></h1>
     <p class="lede">${lede}</p>
+    ${avisos.length ? `<a class="aviso-otros" href="#/todos"><i class="fa-solid fa-reply" aria-hidden="true"></i> En otros rubros: ${avisos.join(' y ')} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>` : ''}
   </section>
   <section class="rubros" aria-label="Rubros">${Object.keys(RUBROS).map(card).join('')}</section>
   ${!db ? `<div class="panel home-import">
