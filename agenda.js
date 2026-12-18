@@ -25,6 +25,11 @@ const RUBROS = {
     img: 'https://images.unsplash.com/photo-1523217582562-09d0def993a6', pos: '50% 42%',
     alt: 'Casa blanca de dos plantas con jardín',
   },
+  arquitectos: {
+    nombre: 'Arquitectos', rubro: 'Estudio de arquitectura', re: /arquitect/i,
+    img: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e', pos: '50% 50%',
+    alt: 'Arquitecto dibujando un plano con lápiz y regla',
+  },
 };
 
 // Lo que se contesta cuando ya tienen lo que se ofreció primero: se pasa a la otra oferta con una pregunta.
@@ -243,7 +248,7 @@ function vistaInicio() {
     if (c.seguimientos) datos.push(plural(c.seguimientos, 'seguimiento', 'seguimientos'));
     const src = (w) => `${r.img}?w=${w}&q=70&auto=format&fit=crop`;
     return `<a class="rubro" href="#/${k}">
-      <img src="${src(900)}" srcset="${src(600)} 600w, ${src(900)} 900w, ${src(1300)} 1300w" sizes="(max-width: 760px) 100vw, 50vw" alt="${esc(r.alt)}" style="object-position:${r.pos}" decoding="async">
+      <img src="${src(900)}" srcset="${src(600)} 600w, ${src(900)} 900w, ${src(1300)} 1300w" sizes="(max-width: 900px) 100vw, 690px" alt="${esc(r.alt)}" style="object-position:${r.pos}" decoding="async">
       <span class="rubro-body">
         <span class="rubro-text"><span class="rubro-name">${r.nombre}</span><span class="rubro-data">${datos.join(' · ')}</span></span>
         <span class="rubro-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
@@ -519,7 +524,11 @@ function detalle(id, modo = '') {
 function plantilla(f) {
   const n = f.negocio || '[negocio]';
   if (f.ofrece === 'web') {
-    const tipo = RUBROS.inmobiliarias.re.test(f.rubro || '') ? 'inmo' : RUBROS.concesionarias.re.test(f.rubro || '') ? 'auto' : 'otro';
+    const tipo = RUBROS.arquitectos.re.test(f.rubro || '') ? 'arq' : RUBROS.inmobiliarias.re.test(f.rubro || '') ? 'inmo' : RUBROS.concesionarias.re.test(f.rubro || '') ? 'auto' : 'otro';
+    if (tipo === 'arq') return {
+      pregunta: `Hola, ¿cómo andan? Vi los proyectos de ${n} en Instagram, muy lindos. Me fijé si tenían una web con el portfolio y no encontré. ¿Lo muestran en algún lado o manejan todo por Instagram?`,
+      propuesta: 'Te pregunto porque me dedico a esto: soy Tadeo y armo webs para estudios de arquitectura.\n\nUna web simple con sus proyectos en fotos grandes, quiénes son y un botón de WhatsApp para consultas, para poner en la bio de Instagram y en la ficha de Google, así el que busca arquitecto los encuentra.\n\nSi querés, te armo un borrador sin compromiso con algunos de tus proyectos y lo ves. ¿Te lo armo?',
+    };
     const que = { auto: ['el stock', '¿Lo publican'], inmo: ['las propiedades', '¿Las publican'], otro: ['sus productos', '¿Los publican'] }[tipo];
     const web = {
       auto: ['concesionarias', 'Una web simple con todo el stock (año, km y precio) y un botón de WhatsApp en cada auto, para poner en la bio de Instagram y en la ficha de Google, así el que busca un auto lo encuentra al toque.', 'algunos de tus autos'],
@@ -770,7 +779,7 @@ $('#file').addEventListener('change', async (e) => {
 
 window.addEventListener('storage', (e) => { if (e.key === KEY) { db = load(); render(); } });
 
-// Rutas: #/ inicio · #/concesionarias · #/inmobiliarias/comercios · #/todos/comercios
+// Rutas: #/ inicio · #/concesionarias · #/inmobiliarias/comercios · #/arquitectos · #/todos/comercios
 function route() {
   const [, r = '', v = ''] = location.hash.split('/');
   const rubro = RUBROS[r] || r === 'todos' ? r : '';
